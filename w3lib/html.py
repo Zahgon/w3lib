@@ -69,44 +69,15 @@ def replace_entities(
     >>> w3lib.html.replace_entities(b'Price: &pound;100')
     'Price: \xa3100'
     >>> print(w3lib.html.replace_entities(b'Price: &pound;100'))
-    Price: £100
+    Price: Â£100
     >>>
 
     """
-
-    def convert_entity(m: Match[str]) -> str:
-        groups = m.groupdict()
-        number = None
-        if groups.get("dec"):
-            number = int(groups["dec"], 10)
-        elif groups.get("hex"):
-            number = int(groups["hex"], 16)
-        elif groups.get("named"):
-            entity_name = groups["named"]
-            if entity_name.lower() in keep:
-                return m.group(0)
-            number = name2codepoint.get(entity_name) or name2codepoint.get(
-                entity_name.lower()
-            )
-        if number is not None:
-            # Numeric character references in the 80-9F range are typically
-            # interpreted by browsers as representing the characters mapped
-            # to bytes 80-9F in the Windows-1252 encoding. For more info
-            # see: http://en.wikipedia.org/wiki/Character_encodings_in_HTML
-            try:
-                if 0x80 <= number <= 0x9F:
-                    return bytes((number,)).decode("cp1252")
-                return chr(number)
-            except (ValueError, OverflowError):
-                pass
-
-        return "" if remove_illegal and groups.get("semicolon") else m.group(0)
-
-    return _ent_re.sub(convert_entity, to_unicode(text, encoding))
+    pass
 
 
 def has_entities(text: str | bytes, encoding: str | None = None) -> bool:
-    return bool(_ent_re.search(to_unicode(text, encoding)))
+    pass
 
 
 def replace_tags(
@@ -130,8 +101,7 @@ def replace_tags(
     >>>
 
     """
-
-    return _tag_re.sub(token, to_unicode(text, encoding))
+    pass
 
 
 _REMOVECOMMENTS_RE = re.compile("<!--.*?(?:-->|$)", re.DOTALL)
@@ -146,9 +116,7 @@ def remove_comments(text: str | bytes, encoding: str | None = None) -> str:
     >>>
 
     """
-
-    utext = to_unicode(text, encoding)
-    return _REMOVECOMMENTS_RE.sub("", utext)
+    pass
 
 
 def remove_tags(
@@ -200,26 +168,7 @@ def remove_tags(
     >>>
 
     """
-    if which_ones and keep:
-        raise ValueError("Cannot use both which_ones and keep")
-
-    which_ones = {tag.lower() for tag in which_ones}
-    keep = {tag.lower() for tag in keep}
-
-    def will_remove(tag: str) -> bool:
-        tag = tag.lower()
-        if which_ones:
-            return tag in which_ones
-        return tag not in keep
-
-    def remove_tag(m: Match[str]) -> str:
-        tag = m.group(1)
-        return "" if will_remove(tag) else m.group(0)
-
-    regex = "</?([^ >/]+).*?>"
-    retags = re.compile(regex, re.DOTALL | re.IGNORECASE)
-
-    return retags.sub(remove_tag, to_unicode(text, encoding))
+    pass
 
 
 def remove_tags_with_content(
@@ -237,13 +186,7 @@ def remove_tags_with_content(
     >>>
 
     """
-
-    utext = to_unicode(text, encoding)
-    if which_ones:
-        tags = "|".join([rf"<{tag}\b.*?</{tag}>|<{tag}\s*/>" for tag in which_ones])
-        retags = re.compile(tags, re.DOTALL | re.IGNORECASE)
-        utext = retags.sub("", utext)
-    return utext
+    pass
 
 
 def replace_escape_chars(
@@ -261,11 +204,7 @@ def replace_escape_chars(
     It defaults to ``''``, meaning the escape characters are removed.
 
     """
-
-    utext = to_unicode(text, encoding)
-    for ec in which_ones:
-        utext = utext.replace(ec, to_unicode(replace_by, encoding))
-    return utext
+    pass
 
 
 def unquote_markup(
@@ -284,28 +223,7 @@ def unquote_markup(
     3. removes the found CDATAs
 
     """
-
-    def _get_fragments(txt: str, pattern: Pattern[str]) -> Iterable[str | Match[str]]:
-        offset = 0
-        for match in pattern.finditer(txt):
-            match_s, match_e = match.span(1)
-            yield txt[offset:match_s]
-            yield match
-            offset = match_e
-        yield txt[offset:]
-
-    utext = to_unicode(text, encoding)
-    ret_text = ""
-    for fragment in _get_fragments(utext, _cdata_re):
-        if isinstance(fragment, str):
-            # it's not a CDATA (so we try to remove its entities)
-            ret_text += replace_entities(
-                fragment, keep=keep, remove_illegal=remove_illegal
-            )
-        else:
-            # it's a CDATA (so we just extract its content)
-            ret_text += fragment.group("cdata_d")
-    return ret_text
+    pass
 
 
 def get_base_url(
@@ -317,13 +235,7 @@ def get_base_url(
     If no base url is found, the given `baseurl` is returned.
 
     """
-
-    utext: str = remove_comments(text, encoding=encoding)
-    if m := _baseurl_re.search(utext):
-        return urljoin(
-            safe_url_string(baseurl), safe_url_string(m.group(1), encoding=encoding)
-        )
-    return safe_url_string(baseurl)
+    pass
 
 
 def get_meta_refresh(
@@ -340,20 +252,7 @@ def get_meta_refresh(
     If no meta redirect is found, ``(None, None)`` is returned.
 
     """
-
-    try:
-        utext = to_unicode(text, encoding)
-    except UnicodeDecodeError:
-        print(text)
-        raise
-    utext = remove_tags_with_content(utext, ignore_tags)
-    utext = remove_comments(replace_entities(utext))
-    if m := _meta_refresh_re.search(utext) or _meta_refresh_re2.search(utext):
-        interval = float(m.group("int"))
-        url = safe_url_string(m.group("url").strip(" \"'"), encoding)
-        url = urljoin(baseurl, url)
-        return interval, url
-    return None, None
+    pass
 
 
 def strip_html5_whitespace(text: str) -> str:
@@ -369,4 +268,4 @@ def strip_html5_whitespace(text: str) -> str:
     >>> strip_html5_whitespace(' hello\n')
     'hello'
     """
-    return text.strip(HTML5_WHITESPACE)
+    pass

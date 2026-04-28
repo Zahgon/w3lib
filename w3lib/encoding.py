@@ -28,13 +28,7 @@ def http_content_type_encoding(content_type: str | None) -> str | None:
     'iso8859-4'
 
     """
-
-    if content_type:
-        match = _HEADER_ENCODING_RE.search(content_type)
-        if match:
-            return resolve_encoding(match.group(1))
-
-    return None
+    pass
 
 
 # regexp for parsing HTTP meta tags
@@ -84,25 +78,7 @@ def html_body_declared_encoding(html_body_str: str | bytes) -> str | None:
     >>>
 
     '''
-
-    # html5 suggests the first 1024 bytes are sufficient, we allow for more
-    chunk = html_body_str[:4096]
-    match: Match[bytes] | Match[str] | None
-    if isinstance(chunk, bytes):
-        match = _BODY_ENCODING_BYTES_RE.search(chunk)
-    else:
-        match = _BODY_ENCODING_STR_RE.search(chunk)
-
-    if match:
-        encoding = (
-            match.group("charset")
-            or match.group("charset2")
-            or match.group("xmlcharset")
-        )
-        if encoding:
-            return resolve_encoding(w3lib.util.to_unicode(encoding))
-
-    return None
+    pass
 
 
 # Default encoding translation
@@ -139,8 +115,7 @@ def _c18n_encoding(encoding: str) -> str:
     This performs normalization and translates aliases using python's
     encoding aliases
     """
-    normed = encodings.normalize_encoding(encoding).lower()
-    return cast("str", encodings.aliases.aliases.get(normed, normed))
+    pass
 
 
 def resolve_encoding(encoding_alias: str) -> str | None:
@@ -155,12 +130,7 @@ def resolve_encoding(encoding_alias: str) -> str | None:
     >>>
 
     """
-    c18n_encoding = _c18n_encoding(encoding_alias)
-    translated = DEFAULT_ENCODING_TRANSLATION.get(c18n_encoding, c18n_encoding)
-    try:
-        return codecs.lookup(translated).name
-    except LookupError:
-        return None
+    pass
 
 
 _BOM_TABLE = [
@@ -193,13 +163,7 @@ def read_bom(data: bytes) -> tuple[None, None] | tuple[str, bytes]:
     >>>
 
     """
-
-    # common case is no BOM, so this is fast
-    if data and data[0] in _FIRST_CHARS:
-        for bom, encoding in _BOM_TABLE:
-            if data.startswith(bom):
-                return encoding, bom
-    return None, None
+    pass
 
 
 # Python decoder doesn't follow unicode standard when handling
@@ -215,7 +179,7 @@ def to_unicode(data_str: bytes, encoding: str) -> str:
     Characters that cannot be converted will be converted to ``\ufffd`` (the
     unicode replacement character).
     """
-    return data_str.decode(encoding, "replace")
+    pass
 
 
 def html_to_unicode(
@@ -285,19 +249,4 @@ def html_to_unicode(
     >>>
 
     '''
-    bom_enc, bom = read_bom(html_body_str)
-    if bom_enc is not None:
-        bom = cast("bytes", bom)
-        return bom_enc, to_unicode(html_body_str[len(bom) :], bom_enc)
-
-    enc = http_content_type_encoding(content_type_header)
-    if enc is not None:
-        if enc in {"utf-16", "utf-32"}:
-            enc += "-be"
-        return enc, to_unicode(html_body_str, enc)
-    enc = html_body_declared_encoding(html_body_str)
-    if enc is None and (auto_detect_fun is not None):
-        enc = auto_detect_fun(html_body_str)
-    if enc is None:
-        enc = default_encoding
-    return enc, to_unicode(html_body_str, enc)
+    pass

@@ -42,28 +42,7 @@ def headers_raw_to_dict(headers_raw: bytes | None) -> HeadersDictOutput | None:
     >>>
 
     """
-
-    if headers_raw is None:
-        return None
-
-    if not headers_raw:
-        return {}
-
-    result_dict: HeadersDictOutput = {}
-
-    for header in BytesIO(headers_raw):
-        key, sep, value = header.partition(b":")
-        if not sep:
-            continue
-
-        key, value = key.strip(), value.strip()
-
-        if key in result_dict:
-            result_dict[key].append(value)
-        else:
-            result_dict[key] = [value]
-
-    return result_dict
+    pass
 
 
 @overload
@@ -93,28 +72,7 @@ def headers_dict_to_raw(headers_dict: HeadersDictInput | None) -> bytes | None:
     >>>
 
     """
-
-    if headers_dict is None:
-        return None
-
-    if not headers_dict:
-        return b""
-
-    parts = bytearray()
-
-    for key, value in headers_dict.items():
-        if isinstance(value, bytes):
-            if parts:
-                parts.extend(b"\r\n")
-            parts.extend(key + b": " + value)
-
-        elif isinstance(value, (list, tuple)):
-            for v in value:
-                if parts:
-                    parts.extend(b"\r\n")
-                parts.extend(key + b": " + v)
-
-    return bytes(parts)
+    pass
 
 
 def basic_auth_header(
@@ -130,9 +88,4 @@ def basic_auth_header(
     .. _HTTP Basic Access Authentication (RFC 2617): http://www.ietf.org/rfc/rfc2617.txt
 
     """
-
-    auth = f"{to_unicode(username)}:{to_unicode(password)}"
-    # XXX: RFC 2617 doesn't define encoding, but ISO-8859-1
-    # seems to be the most widely used encoding here. See also:
-    # http://greenbytes.de/tech/webdav/draft-ietf-httpauth-basicauth-enc-latest.html
-    return b"Basic " + b64encode(to_bytes(auth, encoding=encoding))
+    pass
